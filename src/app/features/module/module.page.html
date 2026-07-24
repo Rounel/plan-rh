@@ -1,0 +1,329 @@
+<div class="workspace" [class.workspace--nav-open]="mobileNavOpen()">
+  <aside class="sidebar" aria-label="Navigation du module">
+    <div class="sidebar__brand">
+      <app-brand [withCaption]="false" />
+      <button class="sidebar__close" type="button" (click)="closeMobileNav()" aria-label="Fermer le menu">
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <div class="sidebar__module">
+      <span class="sidebar__module-icon"><app-icon [name]="moduleData().icon" /></span>
+      <div>
+        <small>{{ moduleData().kicker }}</small>
+        <strong>{{ moduleData().title }}</strong>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav" [attr.aria-label]="'Menu ' + moduleData().title">
+      <p>GESTION</p>
+      @for (item of moduleData().items; track item.id) {
+        <a
+          [routerLink]="['/modules', moduleData().id, item.id]"
+          routerLinkActive="sidebar__link--active"
+          class="sidebar__link"
+          (click)="closeMobileNav()"
+        >
+          <span class="sidebar__link-mark" aria-hidden="true"></span>
+          <span>{{ item.title }}</span>
+          <app-icon name="arrow" />
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar__spacer"></div>
+
+    <div class="sidebar__help">
+      <span><app-icon name="check" /></span>
+      <div>
+        <strong>Centre d’aide</strong>
+        <small>Guides & assistance</small>
+      </div>
+      <app-icon name="arrow" />
+    </div>
+
+    <a class="sidebar__back" routerLink="/">
+      <app-icon name="home" />
+      <span>Retour aux modules</span>
+    </a>
+  </aside>
+
+  @if (mobileNavOpen()) {
+    <button
+      type="button"
+      class="sidebar-backdrop"
+      aria-label="Fermer la navigation"
+      (click)="closeMobileNav()"
+    ></button>
+  }
+
+  <div class="workspace__main">
+    <header class="workspace-header">
+      <div class="workspace-header__left">
+        <button
+          class="icon-button mobile-menu-button"
+          type="button"
+          aria-label="Ouvrir le menu"
+          [attr.aria-expanded]="mobileNavOpen()"
+          (click)="toggleMobileNav()"
+        >
+          <app-icon name="menu" />
+        </button>
+        <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+          <a routerLink="/">Accueil</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ moduleData().title }}</span>
+          <span aria-hidden="true">/</span>
+          <strong>{{ pageData().title }}</strong>
+        </nav>
+      </div>
+
+      <div class="workspace-header__actions">
+        <button class="icon-button notification-button" type="button" aria-label="Ouvrir les notifications">
+          <app-icon name="bell" />
+          <span class="notification-button__dot" aria-hidden="true"></span>
+        </button>
+        <span class="workspace-header__divider" aria-hidden="true"></span>
+        <button class="user-menu user-menu--compact" type="button" aria-label="Ouvrir le menu de Fatou Ndiaye">
+          <span class="avatar avatar--small" aria-hidden="true">FN</span>
+          <span class="user-menu__identity">
+            <strong>Fatou Ndiaye</strong>
+            <small>Administratrice RH</small>
+          </span>
+          <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="module-content module-content--erp" id="main-content">
+      @if (moduleData().id === 'organigramme') {
+        <app-org-chart />
+      } @else {
+        <section class="erp-panel" aria-labelledby="data-title">
+        <div class="erp-panel__heading">
+          <div>
+            <p class="erp-panel__path">{{ moduleData().title }} / {{ pageData().title }}</p>
+            <h1 id="data-title">{{ pageData().title }} de {{ moduleData().title }}</h1>
+            <p class="erp-panel__description">{{ pageData().description }}</p>
+          </div>
+          <button
+            #addButton
+            class="primary-button erp-panel__add"
+            type="button"
+            aria-controls="create-panel"
+            [attr.aria-expanded]="createPanelOpen()"
+            (click)="openCreatePanel()"
+          >
+            <app-icon name="plus" />
+            Ajouter
+          </button>
+        </div>
+
+        <div class="erp-tabs" role="tablist" aria-label="Vues disponibles">
+          <button class="erp-tabs__item erp-tabs__item--active" type="button" role="tab" aria-selected="true">
+            Liste des {{ pageData().title }}
+          </button>
+          <button class="erp-tabs__item" type="button" role="tab" aria-selected="false">
+            Historique
+          </button>
+        </div>
+
+        <div class="erp-summary-grid" aria-label="Indicateurs de synthèse">
+          @for (metric of dataset().metrics; track metric.id ?? metric.label; let metricIndex = $index) {
+            <button
+              type="button"
+              class="erp-summary-card"
+              [class.erp-summary-card--green]="metric.tone === 'green'"
+              [class.erp-summary-card--bronze]="metric.tone === 'bronze'"
+              [class.erp-summary-card--neutral]="metric.tone === 'neutral'"
+              [class.erp-summary-card--active]="metricIsActive(metric)"
+              [attr.aria-pressed]="metricIsActive(metric)"
+              (click)="activateMetric(metric)"
+            >
+              <span class="erp-summary-card__top">
+                <span>{{ metric.label }}</span>
+                <small>0{{ metricIndex + 1 }}</small>
+              </span>
+              <strong>{{ metric.value }}</strong>
+              <span class="erp-summary-card__detail">
+                <app-icon name="trend" />
+                {{ metric.detail }}
+              </span>
+              <span class="erp-summary-card__filter">
+                {{ metricIsActive(metric) ? 'Filtre actif' : 'Filtrer la liste' }}
+                <app-icon name="arrow" />
+              </span>
+            </button>
+          }
+        </div>
+
+        <form class="erp-filters" aria-label="Filtres de recherche">
+          <label class="erp-field">
+            <span>{{ primaryFilterColumn().label }}</span>
+            <select [value]="primaryFilter()" (change)="updatePrimaryFilter($event)">
+              <option value="">Choisir</option>
+              @for (option of primaryFilterOptions(); track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="erp-field">
+            <span>{{ secondaryFilterColumn().label }}</span>
+            <select [value]="secondaryFilter()" (change)="updateSecondaryFilter($event)">
+              <option value="">Choisir</option>
+              @for (option of secondaryFilterOptions(); track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="erp-field">
+            <span>{{ referenceFilterColumn().label }}</span>
+            <input
+              type="text"
+              [placeholder]="referencePlaceholder()"
+              [value]="referenceFilter()"
+              (input)="updateReferenceFilter($event)"
+            >
+          </label>
+
+          <label class="erp-field">
+            <span>Statut</span>
+            <select [value]="statusFilter()" (change)="updateStatus($event)">
+              <option value="">Choisir</option>
+              @for (status of availableStatuses(); track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </label>
+
+          <button class="erp-filter-button" type="button" aria-label="Appliquer les filtres">
+            <app-icon name="filter" />
+          </button>
+        </form>
+
+        <div class="erp-actions">
+          <button class="erp-button erp-button--dark" type="button" (click)="resetFilters()">
+            <app-icon name="refresh" />
+            Rafraîchir
+          </button>
+          <button class="erp-button erp-button--success" type="button" (click)="exportData()">
+            <app-icon name="file" />
+            Excel
+          </button>
+        </div>
+
+        <div class="erp-results">
+          <div>
+            <h2>
+              Résultat du filtre
+              <strong>{{ filteredRows().length }}</strong>
+              <span>[ Page 1 sur 1 ]</span>
+            </h2>
+          </div>
+
+          <label class="erp-search">
+            <span class="visually-hidden">Recherche globale</span>
+            <input
+              type="search"
+              placeholder="Recherche"
+              [value]="search()"
+              (input)="updateSearch($event)"
+            >
+          </label>
+        </div>
+
+        <div class="table-scroll erp-table-scroll">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                @for (column of dataset().columns; track column.key) {
+                  <th scope="col">{{ column.label }} <span aria-hidden="true">↕</span></th>
+                }
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of filteredRows(); track $index; let rowIndex = $index) {
+                <tr>
+                  <td>{{ rowIndex + 1 }}</td>
+                  @for (column of dataset().columns; track column.key; let first = $first) {
+                    <td>
+                      @if (column.key === 'statut') {
+                        <span [class]="statusClass(row[column.key])">{{ row[column.key] }}</span>
+                      } @else {
+                        <span [class.table-primary]="first">{{ row[column.key] }}</span>
+                      }
+                    </td>
+                  }
+                  <td class="table-actions">
+                    <button type="button" aria-label="Consulter la ligne" (click)="showRowAction()">
+                      <app-icon name="eye" />
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td class="table-empty" [attr.colspan]="dataset().columns.length + 2">
+                    Aucun résultat ne correspond à vos critères.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        </section>
+      }
+    </main>
+  </div>
+
+  @if (createPanelOpen()) {
+    <div class="drawer-layer">
+      <button class="drawer-backdrop" type="button" aria-label="Fermer le panneau" (click)="closePanel()"></button>
+      <aside id="create-panel" class="create-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header>
+          <div>
+            <p class="section-number">NOUVEL ÉLÉMENT</p>
+            <h2 id="drawer-title">Ajouter — {{ pageData().title }}</h2>
+          </div>
+          <button type="button" class="icon-button" aria-label="Fermer" (click)="closePanel()">
+            <app-icon name="close" />
+          </button>
+        </header>
+
+        <form (submit)="createItem($event)">
+          <p class="create-drawer__intro">
+            Renseignez les informations principales. Vous pourrez compléter le dossier après sa création.
+          </p>
+          <label>
+            <span>Libellé <i>*</i></span>
+            <input #createName type="text" required placeholder="Saisir un libellé">
+          </label>
+          <label>
+            <span>Référence <i>*</i></span>
+            <input type="text" required placeholder="Ex. RH-2026-001">
+          </label>
+          <label>
+            <span>Responsable</span>
+            <input type="text" placeholder="Rechercher un responsable">
+          </label>
+          <label>
+            <span>Notes</span>
+            <textarea rows="4" placeholder="Ajouter un commentaire…"></textarea>
+          </label>
+          <div class="create-drawer__actions">
+            <button class="secondary-button" type="button" (click)="closePanel()">Annuler</button>
+            <button class="primary-button" type="submit">Créer le brouillon</button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  }
+
+  <div class="toast" [class.toast--visible]="feedback()" role="status" aria-live="polite">
+    <span><app-icon name="check" /></span>
+    {{ feedback() }}
+  </div>
+</div>

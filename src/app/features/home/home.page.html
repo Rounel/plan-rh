@@ -1,0 +1,70 @@
+<div class="home">
+  <header class="home__header">
+    <app-brand />
+
+    <div class="home__header-actions">
+      <button class="icon-button notification-button" type="button" aria-label="Ouvrir les notifications">
+        <app-icon name="bell" />
+        <span class="notification-button__dot" aria-hidden="true"></span>
+      </button>
+
+      <button class="user-menu" type="button" aria-label="Ouvrir le menu de Fatou Ndiaye">
+        <span class="avatar avatar--small" aria-hidden="true">FN</span>
+        <span class="user-menu__identity">
+          <strong>Fatou Ndiaye</strong>
+          <small>Administratrice RH</small>
+        </span>
+        <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="modules-section" aria-labelledby="modules-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="modules-title">Accéder aux modules</h2>
+        </div>
+      </div>
+
+      @if (filteredModules().length) {
+        <div class="module-grid">
+          @for (module of filteredModules(); track module.id; let index = $index) {
+            <a
+              class="module-card"
+              [routerLink]="['/modules', module.id, module.items[0].id]"
+              [style.--card-index]="index"
+            >
+              <div class="module-card__top">
+                <span class="module-card__icon">
+                  <app-icon [name]="module.icon" />
+                </span>
+                <span class="module-card__number">{{ (index + 1).toString().padStart(2, '0') }}</span>
+              </div>
+              <p class="module-card__kicker">{{ module.kicker }}</p>
+              <h3>{{ module.title }}</h3>
+              <!-- <span class="module-card__link">
+                Ouvrir l’espace
+                <span><app-icon name="arrow" /></span>
+              </span> -->
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span><app-icon name="search" /></span>
+          <h3>Aucun module trouvé</h3>
+          <p>Essayez un autre mot-clé ou effacez votre recherche.</p>
+          <button type="button" class="text-button" (click)="search.set('')">Effacer la recherche</button>
+        </div>
+      }
+    </section>
+    
+  </main>
+
+  <footer class="home__footer">
+    <span>Plan RH · Environnement de production</span>
+    <span>Version 1.0.0 <i></i> Assistance</span>
+  </footer>
+</div>
