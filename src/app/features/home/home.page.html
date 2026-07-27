@@ -1,70 +1,199 @@
-<div class="home">
-  <header class="home__header">
-    <app-brand />
+<div class="workspace dashboard-workspace" [class.workspace--nav-open]="mobileNavOpen()">
+  <app-sidebar
+    [dashboardActive]="true"
+    (closeRequested)="closeMobileNav()"
+  />
 
-    <div class="home__header-actions">
-      <button class="icon-button notification-button" type="button" aria-label="Ouvrir les notifications">
-        <app-icon name="bell" />
-        <span class="notification-button__dot" aria-hidden="true"></span>
-      </button>
+  @if (mobileNavOpen()) {
+    <button
+      type="button"
+      class="sidebar-backdrop"
+      aria-label="Fermer la navigation"
+      (click)="closeMobileNav()"
+    ></button>
+  }
 
-      <button class="user-menu" type="button" aria-label="Ouvrir le menu de Fatou Ndiaye">
-        <span class="avatar avatar--small" aria-hidden="true">FN</span>
-        <span class="user-menu__identity">
-          <strong>Fatou Ndiaye</strong>
-          <small>Administratrice RH</small>
-        </span>
-        <span class="user-menu__chevron" aria-hidden="true">⌄</span>
-      </button>
-    </div>
-  </header>
-
-  <main>
-
-    <section class="modules-section" aria-labelledby="modules-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="modules-title">Accéder aux modules</h2>
+  <div class="workspace__main">
+    <header class="workspace-header">
+      <div class="workspace-header__left">
+        <button
+          #mobileMenuButton
+          class="icon-button mobile-menu-button"
+          type="button"
+          aria-label="Ouvrir le menu"
+          [attr.aria-expanded]="mobileNavOpen()"
+          (click)="toggleMobileNav()"
+        >
+          <app-icon name="menu" />
+        </button>
+        <div class="workspace-header__heading">
+          <h1 class="workspace-header__project-title">
+            SYSTEME DIGITAL DE PLANIFICATION DES RESSOURCES HUMAINES
+          </h1>
         </div>
       </div>
 
-      @if (filteredModules().length) {
-        <div class="module-grid">
-          @for (module of filteredModules(); track module.id; let index = $index) {
-            <a
-              class="module-card"
-              [routerLink]="['/modules', module.id, module.items[0].id]"
-              [style.--card-index]="index"
-            >
-              <div class="module-card__top">
-                <span class="module-card__icon">
-                  <app-icon [name]="module.icon" />
-                </span>
-                <span class="module-card__number">{{ (index + 1).toString().padStart(2, '0') }}</span>
-              </div>
-              <p class="module-card__kicker">{{ module.kicker }}</p>
-              <h3>{{ module.title }}</h3>
-              <!-- <span class="module-card__link">
-                Ouvrir l’espace
-                <span><app-icon name="arrow" /></span>
-              </span> -->
-            </a>
-          }
-        </div>
-      } @else {
-        <div class="empty-state">
-          <span><app-icon name="search" /></span>
-          <h3>Aucun module trouvé</h3>
-          <p>Essayez un autre mot-clé ou effacez votre recherche.</p>
-          <button type="button" class="text-button" (click)="search.set('')">Effacer la recherche</button>
-        </div>
-      }
-    </section>
-    
-  </main>
+      <div class="workspace-header__actions">
+        <button class="icon-button notification-button" type="button" aria-label="Ouvrir les notifications">
+          <app-icon name="bell" />
+          <span class="notification-button__dot" aria-hidden="true"></span>
+        </button>
+        <span class="workspace-header__divider" aria-hidden="true"></span>
+        <button class="user-menu user-menu--compact" type="button" aria-label="Ouvrir le menu de Fatou Ndiaye">
+          <span class="avatar avatar--small" aria-hidden="true">FN</span>
+          <span class="user-menu__identity">
+            <strong>Fatou Ndiaye</strong>
+            <small>Administratrice RH</small>
+          </span>
+          <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    </header>
 
-  <footer class="home__footer">
-    <span>Plan RH · Environnement de production</span>
-    <span>Version 1.0.0 <i></i> Assistance</span>
-  </footer>
+    <main class="dashboard-content" id="main-content">
+      <nav class="breadcrumbs content-breadcrumbs" aria-label="Fil d’Ariane">
+        <strong>Tableau de bord</strong>
+      </nav>
+
+      <section class="dashboard-hero" aria-labelledby="dashboard-title">
+        <div class="dashboard-hero__copy">
+          <p class="eyebrow"><span></span> Vue générale</p>
+          <h2 id="dashboard-title">Bonjour Fatou,<br><em>voici l’essentiel.</em></h2>
+          <p>
+            Une lecture claire de l’activité RH pour identifier les priorités,
+            anticiper les besoins et passer rapidement à l’action.
+          </p>
+        </div>
+
+        <article class="daily-brief" aria-label="Synthèse du jour">
+          <div class="daily-brief__top">
+            <span>Synthèse · 27 juillet 2026</span>
+            <span class="status-dot"><i></i> Données actualisées</span>
+          </div>
+          <div class="daily-brief__metrics">
+            <div><strong>2 478</strong><span>Agents actifs</span></div>
+            <div><strong>46</strong><span>Opérations en cours</span></div>
+            <div><strong>12</strong><span>Alertes ouvertes</span></div>
+          </div>
+          <div class="daily-brief__trend">
+            <span class="daily-brief__trend-icon"><app-icon name="trend" /></span>
+            <p><strong>+3,2 % d’effectif</strong><br>sur les douze derniers mois</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="dashboard-kpis" aria-label="Indicateurs clés">
+        <article class="dashboard-kpi">
+          <span><app-icon name="people" /></span>
+          <div>
+            <small>Capital humain</small>
+            <strong>81 %</strong>
+            <p>de contrats à durée indéterminée</p>
+          </div>
+        </article>
+        <article class="dashboard-kpi">
+          <span><app-icon name="organisation" /></span>
+          <div>
+            <small>Organisation</small>
+            <strong>34</strong>
+            <p>structures toutes rattachées</p>
+          </div>
+        </article>
+        <article class="dashboard-kpi">
+          <span><app-icon name="planning" /></span>
+          <div>
+            <small>Planification</small>
+            <strong>9</strong>
+            <p>échéances dans les 7 prochains jours</p>
+          </div>
+        </article>
+        <article class="dashboard-kpi">
+          <span><app-icon name="supervision" /></span>
+          <div>
+            <small>Supervision</small>
+            <strong>99,8 %</strong>
+            <p>de disponibilité globale</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="dashboard-panels">
+        <article class="dashboard-panel" aria-labelledby="priorities-title">
+          <header>
+            <div>
+              <p>À traiter</p>
+              <h2 id="priorities-title">Priorités du jour</h2>
+            </div>
+            <span>03 actions</span>
+          </header>
+          <ul class="dashboard-priorities">
+            <li>
+              <span class="dashboard-priority__icon"><app-icon name="operations" /></span>
+              <div><strong>Valider les mouvements internes</strong><small>12 dossiers en attente</small></div>
+              <span class="dashboard-priority__status dashboard-priority__status--urgent">Prioritaire</span>
+            </li>
+            <li>
+              <span class="dashboard-priority__icon"><app-icon name="planning" /></span>
+              <div><strong>Finaliser la revue des postes</strong><small>Échéance le 29 juillet</small></div>
+              <span class="dashboard-priority__status">En cours</span>
+            </li>
+            <li>
+              <span class="dashboard-priority__icon"><app-icon name="settings" /></span>
+              <div><strong>Actualiser les habilitations</strong><small>4 profils à contrôler</small></div>
+              <span class="dashboard-priority__status">À vérifier</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="dashboard-panel dashboard-panel--activity" aria-labelledby="activity-title">
+          <header>
+            <div>
+              <p>Suivi</p>
+              <h2 id="activity-title">Activité récente</h2>
+            </div>
+          </header>
+          <ol class="dashboard-activity">
+            <li><span></span><div><strong>5 nouveaux dossiers collaborateurs</strong><small>Aujourd’hui · 08:42</small></div></li>
+            <li><span></span><div><strong>Rapport des effectifs généré</strong><small>Aujourd’hui · 07:30</small></div></li>
+            <li><span></span><div><strong>Plan de formation mis à jour</strong><small>Hier · 17:18</small></div></li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- Conservé pour une réactivation ultérieure : l’annuaire visuel des modules. -->
+      @if (showModuleDirectory) {
+        <section class="modules-section" aria-labelledby="modules-title">
+          <div class="section-heading">
+            <h2 id="modules-title">Accéder aux modules</h2>
+          </div>
+
+          @if (filteredModules().length) {
+            <div class="module-grid">
+              @for (module of filteredModules(); track module.id; let index = $index) {
+                <a
+                  class="module-card"
+                  [routerLink]="['/modules', module.id, module.items[0].id]"
+                  [style.--card-index]="index"
+                >
+                  <div class="module-card__top">
+                    <span class="module-card__icon"><app-icon [name]="module.icon" /></span>
+                    <span class="module-card__number">{{ (index + 1).toString().padStart(2, '0') }}</span>
+                  </div>
+                  <p class="module-card__kicker">{{ module.kicker }}</p>
+                  <h3>{{ module.title }}</h3>
+                </a>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <span><app-icon name="search" /></span>
+              <h3>Aucun module trouvé</h3>
+              <p>Essayez un autre mot-clé ou effacez votre recherche.</p>
+              <button type="button" class="text-button" (click)="search.set('')">Effacer la recherche</button>
+            </div>
+          }
+        </section>
+      }
+    </main>
+  </div>
 </div>

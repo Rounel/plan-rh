@@ -1,52 +1,8 @@
 <div class="workspace" [class.workspace--nav-open]="mobileNavOpen()">
-  <aside class="sidebar" aria-label="Navigation du module">
-    <div class="sidebar__brand">
-      <app-brand [withCaption]="false" />
-      <button class="sidebar__close" type="button" (click)="closeMobileNav()" aria-label="Fermer le menu">
-        <app-icon name="close" />
-      </button>
-    </div>
-
-    <div class="sidebar__module">
-      <span class="sidebar__module-icon"><app-icon [name]="moduleData().icon" /></span>
-      <div>
-        <small>{{ moduleData().kicker }}</small>
-        <strong>{{ moduleData().title }}</strong>
-      </div>
-    </div>
-
-    <nav class="sidebar__nav" [attr.aria-label]="'Menu ' + moduleData().title">
-      <p>GESTION</p>
-      @for (item of moduleData().items; track item.id) {
-        <a
-          [routerLink]="['/modules', moduleData().id, item.id]"
-          routerLinkActive="sidebar__link--active"
-          class="sidebar__link"
-          (click)="closeMobileNav()"
-        >
-          <span class="sidebar__link-mark" aria-hidden="true"></span>
-          <span>{{ item.title }}</span>
-          <app-icon name="arrow" />
-        </a>
-      }
-    </nav>
-
-    <div class="sidebar__spacer"></div>
-
-    <div class="sidebar__help">
-      <span><app-icon name="check" /></span>
-      <div>
-        <strong>Centre d’aide</strong>
-        <small>Guides & assistance</small>
-      </div>
-      <app-icon name="arrow" />
-    </div>
-
-    <a class="sidebar__back" routerLink="/">
-      <app-icon name="home" />
-      <span>Retour aux modules</span>
-    </a>
-  </aside>
+  <app-sidebar
+    [activeModuleId]="moduleData().id"
+    (closeRequested)="closeMobileNav()"
+  />
 
   @if (mobileNavOpen()) {
     <button
@@ -61,6 +17,7 @@
     <header class="workspace-header">
       <div class="workspace-header__left">
         <button
+          #mobileMenuButton
           class="icon-button mobile-menu-button"
           type="button"
           aria-label="Ouvrir le menu"
@@ -69,13 +26,11 @@
         >
           <app-icon name="menu" />
         </button>
-        <nav class="breadcrumbs" aria-label="Fil d’Ariane">
-          <a routerLink="/">Accueil</a>
-          <span aria-hidden="true">/</span>
-          <span>{{ moduleData().title }}</span>
-          <span aria-hidden="true">/</span>
-          <strong>{{ pageData().title }}</strong>
-        </nav>
+        <div class="workspace-header__heading">
+          <h1 class="workspace-header__project-title">
+            SYSTEME DIGITAL DE PLANIFICATION DES RESSOURCES HUMAINES
+          </h1>
+        </div>
       </div>
 
       <div class="workspace-header__actions">
@@ -96,14 +51,22 @@
     </header>
 
     <main class="module-content module-content--erp" id="main-content">
+      <nav class="breadcrumbs content-breadcrumbs" aria-label="Fil d’Ariane">
+        <a routerLink="/">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ moduleData().title }}</span>
+        <span aria-hidden="true">/</span>
+        <strong>{{ pageData().title }}</strong>
+      </nav>
+
       @if (moduleData().id === 'organigramme') {
-        <app-org-chart />
+        <app-org-chart [viewId]="pageData().id" />
       } @else {
         <section class="erp-panel" aria-labelledby="data-title">
         <div class="erp-panel__heading">
           <div>
             <p class="erp-panel__path">{{ moduleData().title }} / {{ pageData().title }}</p>
-            <h1 id="data-title">{{ pageData().title }} de {{ moduleData().title }}</h1>
+            <h2 id="data-title">Gestion des {{ pageData().title.toLocaleLowerCase('fr') }}</h2>
             <p class="erp-panel__description">{{ pageData().description }}</p>
           </div>
           <button

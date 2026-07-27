@@ -9,7 +9,7 @@ import {
   viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   MODULE_DATASETS,
   MODULES,
@@ -19,13 +19,13 @@ import {
   ModuleId,
   ModuleMenuItem
 } from '../../core/plan-rh.config';
-import { BrandComponent } from '../../shared/brand/brand.component';
+import { AppSidebarComponent } from '../../shared/app-sidebar/app-sidebar.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { OrgChartComponent } from './org-chart.component';
 
 @Component({
   selector: 'app-module-page',
-  imports: [RouterLink, RouterLinkActive, BrandComponent, IconComponent, OrgChartComponent],
+  imports: [RouterLink, AppSidebarComponent, IconComponent, OrgChartComponent],
   templateUrl: './module.page.html',
   styles: `
     :host {
@@ -39,6 +39,8 @@ import { OrgChartComponent } from './org-chart.component';
 })
 export class ModulePage {
   private readonly route = inject(ActivatedRoute);
+  private readonly sidebar = viewChild(AppSidebarComponent);
+  private readonly mobileMenuButton = viewChild<ElementRef<HTMLButtonElement>>('mobileMenuButton');
   private readonly addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
   private readonly createNameInput = viewChild<ElementRef<HTMLInputElement>>('createName');
   private readonly routeParameters = toSignal(this.route.paramMap, {
@@ -221,11 +223,22 @@ export class ModulePage {
   }
 
   protected toggleMobileNav(): void {
-    this.mobileNavOpen.update((isOpen) => !isOpen);
+    if (this.mobileNavOpen()) {
+      this.closeMobileNav();
+      return;
+    }
+
+    this.mobileNavOpen.set(true);
+    globalThis.setTimeout(() => this.sidebar()?.focusCloseButton());
   }
 
   protected closeMobileNav(): void {
+    const shouldRestoreFocus = this.mobileNavOpen();
     this.mobileNavOpen.set(false);
+
+    if (shouldRestoreFocus) {
+      globalThis.setTimeout(() => this.mobileMenuButton()?.nativeElement.focus());
+    }
   }
 
   protected openCreatePanel(): void {

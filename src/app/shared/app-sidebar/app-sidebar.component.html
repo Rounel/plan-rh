@@ -1,0 +1,98 @@
+<aside class="sidebar" aria-label="Navigation principale">
+  <div class="sidebar__brand">
+    <app-brand [withCaption]="false" />
+    <button
+      #closeButton
+      class="sidebar__close"
+      type="button"
+      (click)="requestClose()"
+      aria-label="Fermer le menu"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Menu Plan RH">
+    <section class="sidebar__section" aria-labelledby="general-navigation">
+      <h2 id="general-navigation">Vue générale</h2>
+      <a
+        class="sidebar__item"
+        routerLink="/"
+        [class.sidebar__item--active]="dashboardActive()"
+        [attr.aria-current]="dashboardActive() ? 'page' : null"
+        (click)="requestClose()"
+      >
+        <app-icon name="home" />
+        <span>Tableau de bord</span>
+      </a>
+    </section>
+
+    <section class="sidebar__section" aria-labelledby="management-navigation">
+      <h2 id="management-navigation">Gestion</h2>
+      <div class="sidebar__menu">
+        @for (module of managementModules(); track module.id) {
+          <div class="sidebar__group" [class.sidebar__group--open]="activeModuleId() === module.id">
+            <a
+              class="sidebar__item"
+              [class.sidebar__item--active]="activeModuleId() === module.id"
+              [routerLink]="['/modules', module.id, module.items[0].id]"
+              [attr.aria-expanded]="module.items.length > 1 ? activeModuleId() === module.id : null"
+              (click)="requestClose()"
+            >
+              <app-icon [name]="module.icon" />
+              <span>{{ module.title }}</span>
+              <app-icon
+                class="sidebar__chevron"
+                name="arrow"
+                aria-hidden="true"
+              />
+            </a>
+
+            @if (activeModuleId() === module.id && module.items.length > 1) {
+              <div class="sidebar__submenu">
+                @for (item of module.items; track item.id) {
+                  <a
+                    class="sidebar__subitem"
+                    [routerLink]="['/modules', module.id, item.id]"
+                    routerLinkActive="sidebar__subitem--active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="requestClose()"
+                  >
+                    <span aria-hidden="true"></span>
+                    {{ item.title }}
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (administrationModule; as administration) {
+      <section class="sidebar__section sidebar__section--administration" aria-labelledby="administration-navigation">
+        <h2 id="administration-navigation">Administration</h2>
+        <div class="sidebar__menu">
+          @for (item of administration.items; track item.id) {
+            <a
+              class="sidebar__item"
+              [routerLink]="['/modules', administration.id, item.id]"
+              routerLinkActive="sidebar__item--active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="requestClose()"
+            >
+              <app-icon [name]="administration.icon" />
+              <span>{{ item.title }}</span>
+              <app-icon class="sidebar__chevron" name="arrow" aria-hidden="true" />
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </nav>
+
+  <div class="sidebar__footer">
+    <span class="sidebar__footer-mark" aria-hidden="true">RH</span>
+    <span>Planifier · Piloter · Anticiper</span>
+  </div>
+</aside>

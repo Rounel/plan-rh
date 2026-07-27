@@ -1,22 +1,20 @@
-<section class="org-panel" aria-labelledby="org-chart-title">
-  <header class="org-hero">
+<section class="org-page" aria-labelledby="org-chart-title">
+  <header class="org-page__hero">
     <div>
-      <p class="org-eyebrow">Cartographie organisationnelle · Référentiel 2026</p>
-      <h1 id="org-chart-title">Organigramme de l’entreprise</h1>
-      <p>
-        Explorez les rattachements, recherchez une entité ou un collaborateur et préparez une version
-        adaptée à chaque niveau de confidentialité.
-      </p>
+      <p class="org-page__eyebrow">{{ presentation().eyebrow }}</p>
+      <h2 id="org-chart-title">{{ presentation().title }}</h2>
+      <p>{{ presentation().description }}</p>
     </div>
-    <button #printButton class="org-print-button" type="button" (click)="openPrintDialog()">
+
+    <button class="org-print-button" type="button" (click)="printOrganization()">
       <app-icon name="printer" />
-      Options d’impression
+      Imprimer la vue
     </button>
   </header>
 
-  <div class="org-stat-grid" aria-label="Vue d’ensemble de l’organisation">
-    @for (statistic of statistics(); track statistic.label; let statIndex = $index) {
-      <article class="org-stat" [class.org-stat--accent]="statIndex === 1">
+  <div class="org-stat-grid" aria-label="Indicateurs de l’organigramme">
+    @for (statistic of statistics(); track statistic.label; let index = $index) {
+      <article class="org-stat" [class.org-stat--accent]="index === 3">
         <span>{{ statistic.label }}</span>
         <strong>{{ statistic.value }}</strong>
         <small>{{ statistic.detail }}</small>
@@ -24,234 +22,154 @@
     }
   </div>
 
-  <div class="org-toolbar">
-    <div class="org-search-zone">
-      <label class="org-search">
-        <app-icon name="search" />
-        <span class="visually-hidden">Rechercher une entité ou un membre</span>
-        <input
-          type="search"
-          placeholder="Rechercher une entité, un nom ou un poste…"
-          autocomplete="off"
-          [value]="query()"
-          (input)="updateQuery($event)"
-        >
-        @if (query()) {
-          <button type="button" aria-label="Effacer la recherche" (click)="clearSearch()">
-            <app-icon name="close" />
-          </button>
-        }
-      </label>
-
-      @if (query().trim().length >= 2) {
-        <div class="org-search-results" aria-live="polite">
-          @for (result of searchResults(); track result.id) {
-            <button type="button" (click)="focusResult(result)">
-              <span class="org-search-results__icon">
-                <app-icon [name]="result.type === 'entité' ? 'organisation' : 'people'" />
-              </span>
-              <span>
-                <strong>{{ result.label }}</strong>
-                <small>{{ result.detail }}</small>
-              </span>
-              <app-icon name="arrow" />
-            </button>
-          } @empty {
-            <p>Aucun résultat pour « {{ query() }} ».</p>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="org-view-switch" role="group" aria-label="Niveau de détail de l’organigramme">
-      <button
-        type="button"
-        [class.org-view-switch__active]="viewMode() === 'directions'"
-        [attr.aria-pressed]="viewMode() === 'directions'"
-        (click)="selectView('directions')"
-      >
-        Directions
-      </button>
-      <button
-        type="button"
-        [class.org-view-switch__active]="viewMode() === 'cadres'"
-        [attr.aria-pressed]="viewMode() === 'cadres'"
-        (click)="selectView('cadres')"
-      >
-        Cadres
-      </button>
-      <button
-        type="button"
-        [class.org-view-switch__active]="viewMode() === 'complete'"
-        [attr.aria-pressed]="viewMode() === 'complete'"
-        (click)="selectView('complete')"
-      >
-        Tous
-      </button>
-    </div>
-  </div>
-
-  <div
-    class="org-chart"
-    [class.org-chart--directions]="viewMode() === 'directions'"
-    [class.org-chart--cadres]="viewMode() === 'cadres'"
-  >
-    <article
-      class="org-node org-node--root"
-      [class.org-node--focused]="nodeIsFocused(organization.id)"
-      [id]="'org-node-' + organization.id"
-      tabindex="-1"
-    >
-      <header>
-        <span>{{ organization.code }}</span>
-        <small>{{ organization.kind }}</small>
-      </header>
-      <h2>{{ organization.name }}</h2>
-      <div class="org-person org-person--leader">
-        <span class="org-person__avatar" aria-hidden="true">AB</span>
-        <span>
-          <strong class="org-person__name">{{ organization.leader.name }}</strong>
-          <small>{{ organization.leader.role }}</small>
-        </span>
-      </div>
-      <footer>
-        <span>{{ organization.headcount }} collaborateurs</span>
-        <span>{{ organization.vacancies }} postes vacants</span>
-      </footer>
-    </article>
-
-    <div class="org-trunk" aria-hidden="true"></div>
-
-    <div class="org-branches">
-      @for (direction of organization.children; track direction.id) {
-        <section class="org-branch">
-          <article
-            class="org-node org-node--direction"
-            [class.org-node--focused]="nodeIsFocused(direction.id)"
-            [id]="'org-node-' + direction.id"
-            tabindex="-1"
-          >
-            <header>
-              <span>{{ direction.code }}</span>
-              <small>{{ direction.kind }}</small>
-            </header>
-            <h2>{{ direction.name }}</h2>
-            <div class="org-person org-person--leader">
-              <span class="org-person__avatar" aria-hidden="true">{{ direction.leader.name.slice(0, 1) }}</span>
-              <span>
-                <strong class="org-person__name">{{ direction.leader.name }}</strong>
-                <small>{{ direction.leader.role }}</small>
-              </span>
-            </div>
-            <div class="org-node__members">
-              @for (member of direction.members; track member.id) {
-                @if (isVisibleMember(member)) {
-                  <div class="org-member" [attr.data-level]="member.level">
-                    <span class="org-person__name">{{ member.name }}</span>
-                    <small>{{ member.role }}</small>
-                  </div>
-                }
-              }
-            </div>
-            <footer>
-              <span>{{ direction.headcount }} collaborateurs</span>
-              <span>{{ direction.vacancies }} vacant(s)</span>
-            </footer>
-          </article>
-
-          <div class="org-branch__stem" aria-hidden="true"></div>
-
-          <div class="org-branch__children">
-            @for (unit of direction.children; track unit.id) {
-              <article
-                class="org-node org-node--unit"
-                [class.org-node--focused]="nodeIsFocused(unit.id)"
-                [id]="'org-node-' + unit.id"
-                tabindex="-1"
-              >
-                <header>
-                  <span>{{ unit.code }}</span>
-                  <small>{{ unit.kind }}</small>
-                </header>
-                <h3>{{ unit.name }}</h3>
-                <div class="org-person org-person--leader">
-                  <span class="org-person__avatar" aria-hidden="true">{{ unit.leader.name.slice(0, 1) }}</span>
-                  <span>
-                    <strong class="org-person__name">{{ unit.leader.name }}</strong>
-                    <small>{{ unit.leader.role }}</small>
-                  </span>
-                </div>
-                <div class="org-node__members">
-                  @for (member of unit.members; track member.id) {
-                    @if (isVisibleMember(member)) {
-                      <div class="org-member" [attr.data-level]="member.level">
-                        <span class="org-person__name">{{ member.name }}</span>
-                        <small>{{ member.role }}</small>
-                      </div>
-                    }
-                  }
-                </div>
-                <footer>
-                  <span>{{ unit.headcount }} personnes</span>
-                  @if (unit.vacancies) {
-                    <span>{{ unit.vacancies }} vacant(s)</span>
-                  }
-                </footer>
-              </article>
-            }
-          </div>
-        </section>
-      }
-    </div>
-  </div>
-
-  <footer class="org-legend">
-    <p><span class="org-legend__direction"></span> Direction</p>
-    <p><span class="org-legend__unit"></span> Département ou service</p>
-    <p><span class="org-legend__vacancy"></span> Poste vacant</p>
-    <small>Dernière synchronisation : aujourd’hui à 08:30</small>
-  </footer>
-</section>
-
-@if (printDialogOpen()) {
-  <div class="org-dialog-layer">
-    <button class="org-dialog-backdrop" type="button" aria-label="Fermer" (click)="closePrintDialog()"></button>
-    <section class="org-print-dialog" role="dialog" aria-modal="true" aria-labelledby="print-dialog-title">
+  @if (activeView() === 'legende') {
+    <section class="org-legend-guide" aria-labelledby="legend-guide-title">
       <header>
         <div>
-          <p>DIFFUSION & CONFIDENTIALITÉ</p>
-          <h2 #printDialogTitle id="print-dialog-title" tabindex="-1">Choisir la version à imprimer</h2>
+          <p>Codes visuels</p>
+          <h3 id="legend-guide-title">Comment lire l’organigramme</h3>
         </div>
-        <button class="org-dialog-close" type="button" aria-label="Fermer" (click)="closePrintDialog()">
-          <app-icon name="close" />
-        </button>
+        <span>04 repères</span>
       </header>
 
-      <div class="org-print-options" role="radiogroup" aria-label="Version de l’organigramme">
-        @for (option of printOptions; track option.id) {
-          <button
-            type="button"
-            role="radio"
-            [attr.aria-checked]="selectedPrintMode() === option.id"
-            [class.org-print-option--selected]="selectedPrintMode() === option.id"
-            (click)="selectPrintMode(option.id)"
-          >
-            <span class="org-print-option__check"><app-icon name="check" /></span>
-            <span>
-              <strong>{{ option.title }}</strong>
-              <small>{{ option.description }}</small>
-            </span>
-          </button>
+      <div class="org-legend-guide__grid">
+        @for (item of legendItems; track item.title) {
+          <article class="org-legend-card">
+            <span [class]="'org-legend-card__sample ' + item.className" aria-hidden="true"></span>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.description }}</p>
+            </div>
+          </article>
         }
       </div>
-
-      <footer>
-        <button class="secondary-button" type="button" (click)="closePrintDialog()">Annuler</button>
-        <button class="primary-button" type="button" (click)="printOrganization()">
-          <app-icon name="printer" />
-          Prévisualiser et imprimer
-        </button>
-      </footer>
     </section>
+  }
+
+  <div class="org-toolbar">
+    <label class="org-search">
+      <app-icon name="search" />
+      <span class="visually-hidden">Rechercher dans l’organigramme</span>
+      <input
+        type="search"
+        placeholder="Rechercher une entité, un code, un nom ou un poste…"
+        autocomplete="off"
+        [value]="query()"
+        (input)="updateQuery($event)"
+      >
+      @if (query()) {
+        <button type="button" aria-label="Effacer la recherche" (click)="clearSearch()">
+          <app-icon name="close" />
+        </button>
+      }
+    </label>
+
+    <div class="org-toolbar__actions" role="group" aria-label="Actions sur l’arborescence">
+      <button type="button" (click)="expandAll()">
+        <span aria-hidden="true">+</span>
+        Tout déplier
+      </button>
+      <button type="button" (click)="collapseAll()">
+        <span aria-hidden="true">−</span>
+        Tout replier
+      </button>
+    </div>
   </div>
-}
+
+  @if (query()) {
+    <p class="org-search-feedback" role="status">
+      @if (matchCount()) {
+        {{ matchCount() }} résultat{{ matchCount() > 1 ? 's' : '' }} mis en évidence
+      } @else {
+        Aucun élément ne correspond à « {{ query() }} »
+      }
+    </p>
+  }
+
+  @if (activeView() === 'a-vide') {
+    <aside class="org-anonymous-notice">
+      <span><app-icon name="eye" /></span>
+      <div>
+        <strong>Version anonymisée</strong>
+        <p>Les noms des occupants sont masqués ; seuls les postes et les rattachements restent visibles.</p>
+      </div>
+    </aside>
+  }
+
+  <section class="org-canvas" aria-labelledby="org-canvas-title">
+    <header class="org-canvas__header">
+      <div>
+        <p>Vue active</p>
+        <h3 id="org-canvas-title">{{ presentation().canvasLabel }}</h3>
+      </div>
+      <span>Référentiel 2026 · Actualisé à 08:30</span>
+    </header>
+
+    <div class="org-canvas__scroll">
+      <p-organization-chart
+        [value]="chartNodes()"
+        [collapsible]="true"
+        [selectable]="false"
+        [gap]="[28, 36]"
+        [collapsedKeys]="collapsedKeys()"
+        (collapsedKeysChange)="updateCollapsedKeys($event)"
+      >
+        <ng-template #node let-node>
+          <article
+            class="org-card"
+            [class.org-card--highlighted]="nodeIsHighlighted(node)"
+            [class.org-card--governance]="node.data.kind === 'gouvernance'"
+            [class.org-card--direction]="node.data.kind === 'direction'"
+            [class.org-card--structure]="node.data.kind === 'département' || node.data.kind === 'service'"
+          >
+            <header class="org-card__header">
+              <span>{{ node.data.code }}</span>
+              <small>{{ kindLabel(node.data.kind) }}</small>
+            </header>
+
+            <div class="org-card__body">
+              <h4>{{ node.data.name }}</h4>
+              <p>{{ node.data.headcount }} collaborateurs</p>
+
+              @if (node.data.people.length) {
+                <div class="org-card__people">
+                  @for (person of node.data.people; track person.id; let first = $first) {
+                    <div
+                      class="org-person"
+                      [class.org-person--leader]="first"
+                      [class.org-person--vacant]="person.vacant"
+                    >
+                      <span class="org-person__avatar" aria-hidden="true">{{ person.initials }}</span>
+                      <span>
+                        <strong>{{ person.name }}</strong>
+                        <small>{{ person.role }}</small>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <footer class="org-card__footer">
+              <span>{{ peopleSummary(node.data) }}</span>
+              @if (node.data.vacancies) {
+                <strong>{{ node.data.vacancies }} vacant{{ node.data.vacancies > 1 ? 's' : '' }}</strong>
+              }
+            </footer>
+          </article>
+        </ng-template>
+
+        <ng-template #togglericon let-expanded>
+          <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
+        </ng-template>
+      </p-organization-chart>
+    </div>
+  </section>
+
+  <footer class="org-inline-legend">
+    <span><i class="org-inline-legend__governance"></i> Gouvernance</span>
+    <span><i class="org-inline-legend__direction"></i> Direction</span>
+    <span><i class="org-inline-legend__structure"></i> Département / service</span>
+    <span><i class="org-inline-legend__vacancy"></i> Poste vacant</span>
+  </footer>
+</section>

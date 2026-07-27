@@ -115,7 +115,11 @@ export const MODULES: readonly ModuleDefinition[] = [
     description: 'Explorez les lignes managériales et la répartition des effectifs en un coup d’œil.',
     icon: 'orgchart',
     items: [
-      { id: 'vue-generale', title: 'Vue générale', description: 'Visualisez la structure hiérarchique consolidée.' }
+      { id: 'legende', title: 'Légende', description: 'Comprenez les codes visuels et les niveaux de l’organigramme.' },
+      { id: 'par-direction', title: 'Par direction', description: 'Consultez la gouvernance et les directions de premier niveau.' },
+      { id: 'par-structure', title: 'Par structure', description: 'Explorez les directions, départements et services.' },
+      { id: 'a-vide', title: 'À vide', description: 'Visualisez les postes et rattachements sans les noms des occupants.' },
+      { id: 'complet', title: 'Complet', description: 'Affichez la structure complète avec les occupants et les postes.' }
     ]
   },
   {
